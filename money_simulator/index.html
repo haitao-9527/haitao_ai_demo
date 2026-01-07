@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花钱模拟器 - 体验首富的快乐</title>
+    <link rel="icon" href="images/photo-1516961642265-531546e84af2">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#ec4899',
+                        success: '#22c55e',
+                        error: '#ef4444',
+                        warning: '#f59e0b',
+                        info: '#3b82f6',
+                        neutral: {
+                            light: '#f3f4f6',
+                            DEFAULT: '#9ca3af',
+                            dark: '#374151'
+                        }
+                    },
+                    animation: {
+                        'scale-in': 'scaleIn 0.2s ease-out',
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                    },
+                    keyframes: {
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-slate-50 min-h-screen font-sans text-slate-800;
+                background-image: radial-gradient(circle at 50% 0%, #e0e7ff 0%, #f0f9ff 100%);
+            }
+        }
+
+        @layer utilities {
+            .glass-effect {
+                @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-xl;
+            }
+            .glass-card {
+                @apply bg-white/80 backdrop-blur-lg border border-white/50 shadow-lg hover:shadow-2xl transition-all duration-300;
+            }
+            .btn-primary {
+                @apply bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-2.5 rounded-xl hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 shadow-lg shadow-indigo-500/30 active:scale-95 flex items-center justify-center font-medium;
+            }
+            .btn-secondary {
+                @apply bg-gradient-to-r from-pink-500 to-rose-500 text-white px-6 py-2.5 rounded-xl hover:from-pink-600 hover:to-rose-600 transition-all duration-300 shadow-lg shadow-pink-500/30 active:scale-95 flex items-center justify-center font-medium;
+            }
+            .btn-outline {
+                @apply border-2 border-indigo-500 text-indigo-600 px-6 py-2 rounded-xl hover:bg-indigo-50 transition-all duration-300 active:scale-95 flex items-center justify-center font-medium bg-white/50;
+            }
+            .btn-spend-all {
+                @apply bg-gradient-to-r from-orange-400 to-red-500 text-white px-4 py-2 rounded-xl hover:from-orange-500 hover:to-red-600 transition-all duration-300 shadow-lg shadow-orange-500/30 active:scale-95 flex items-center justify-center font-medium;
+            }
+            .input-primary {
+                @apply border-2 border-slate-200 rounded-xl px-4 py-2.5 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 focus:outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm;
+            }
+            .badge {
+                @apply px-2.5 py-1 text-xs font-semibold rounded-full shadow-sm;
+            }
+            .badge-success { @apply bg-green-100 text-green-700 border border-green-200; }
+            .badge-error { @apply bg-red-100 text-red-700 border border-red-200; }
+            .badge-info { @apply bg-blue-100 text-blue-700 border border-blue-200; }
+            
+            .category-btn {
+                @apply px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 border border-transparent whitespace-nowrap;
+            }
+            .category-btn.active {
+                @apply bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/30 scale-105 border-transparent;
+            }
+            .category-btn:not(.active) {
+                @apply bg-white/60 backdrop-blur-sm text-slate-600 hover:bg-white hover:text-indigo-600 border-white/50 hover:border-indigo-200 shadow-sm;
+            }
+            
+            .product-card {
+                @apply glass-card rounded-2xl p-4 cursor-pointer relative overflow-hidden;
+            }
+            .product-image-container {
+                @apply relative overflow-hidden rounded-xl mb-4 h-[200px];
+            }
+            .product-image {
+                @apply w-full h-full object-cover transform transition-transform duration-700;
+            }
+            
+            /* Custom Scrollbar */
+            ::-webkit-scrollbar {
+                width: 8px;
+                height: 8px;
+            }
+            ::-webkit-scrollbar-track {
+                background: rgba(0,0,0,0.05);
+            }
+            ::-webkit-scrollbar-thumb {
+                background: rgba(0,0,0,0.2);
+                border-radius: 4px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: rgba(0,0,0,0.3);
+            }
+            
+            .modal-backdrop {
+                @apply fixed inset-0 bg-slate-900/60 z-50 items-center justify-center backdrop-blur-sm transition-opacity duration-300;
+            }
+            .modal-content {
+                @apply bg-white/95 backdrop-blur-xl border border-white/50 rounded-2xl p-6 w-full max-w-lg shadow-2xl transform transition-all duration-300 scale-100 mx-4;
+            }
+            .toast {
+                @apply fixed bottom-8 left-1/2 -translate-x-1/2 px-6 py-3 rounded-xl shadow-2xl shadow-indigo-500/20 z-50 bg-slate-800/90 backdrop-blur-md text-white flex items-center gap-3 transition-all duration-300 opacity-0 translate-y-10 pointer-events-none border border-white/10;
+            }
+            .toast.show {
+                @apply opacity-100 translate-y-0 pointer-events-auto;
+            }
+            .toast.hidden {
+                @apply opacity-0 translate-y-10 pointer-events-none block; /* Override display:none from generic hidden class if needed, or just rely on opacity */
+                display: flex !important; /* Force flex but hidden visually to allow transition if we were toggling opacity class. But app.js toggles 'hidden'. */
+            }
+            /* Since app.js toggles 'hidden' which usually implies display:none, we can't animate easily without changing JS. 
+               Let's just accept simple toggle or redefine hidden for toast.
+               Actually, app.js uses 'hidden' which is Tailwind's display: none.
+               So no animation. Let's just style them correctly.
+            */
+        }
+
+        /* Override hidden for toast to allow animation if we change JS, but for now just standard hidden */
+        /* To make toast animate, we need to remove 'hidden' class and add an 'active' class, but app.js uses 'hidden'. 
+           Let's stick to simple display toggling for now to avoid JS rewrite complexity, 
+           or we can override .hidden for toast? No, that breaks semantics.
+           
+           Let's just add the styles.
+        */
+
+        .balance-animation { animation: pulse 0.5s cubic-bezier(0.4, 0, 0.6, 1); }
+        .balance-increase { color: #10b981; }
+        .balance-decrease { color: #ef4444; }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white text-slate-800">
+
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-0 left-0 right-0 z-40 backdrop-blur-xl border-b border-white/10 bg-gradient-to-r from-slate-900/95 via-indigo-950/95 to-slate-900/95 shadow-2xl">
+        <div class="container mx-auto px-4 py-3 max-w-7xl">
+            <div class="flex flex-col gap-4">
+                <!-- 顶部第一行：标题 + 右侧工具按钮 -->
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg text-white ring-2 ring-white/10 text-xl font-bold">
+                        ¥
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-200 to-white tracking-wide">花钱模拟器</h1>
+                        <p class="text-xs text-indigo-200/60 font-medium tracking-wider">体验挥金如土的感觉</p>
+                    </div>
+                </div>
+
+                <!-- 第二行：余额显示 + 控制按钮 -->
+                <div class="flex flex-col md:flex-row justify-between items-start gap-4">
+                    <div class="relative group cursor-default flex-1">
+                        <div class="absolute -inset-0.5 bg-gradient-to-r from-indigo-400 to-purple-500 rounded-2xl blur opacity-30 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+                        <div class="relative flex items-center gap-5 bg-gradient-to-r from-indigo-600 to-purple-700 px-8 py-4 rounded-2xl shadow-2xl overflow-hidden border border-white/10">
+                            <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl"></div>
+                            <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-24 h-24 bg-purple-400 opacity-10 rounded-full blur-xl"></div>
+                            <div class="relative w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center text-white shadow-inner backdrop-blur-sm transform group-hover:scale-110 transition-transform duration-500 border border-white/20 text-2xl font-bold">
+                                 ¥
+                            </div>
+                            <div class="relative flex flex-col">
+                                <span class="text-xs font-bold text-indigo-100 mb-1 opacity-90 tracking-widest">当前余额</span>
+                                <div class="flex items-baseline gap-3">
+                                    <span class="text-3xl md:text-4xl font-black text-white font-sans tracking-tight tabular-nums drop-shadow-md" id="current-balance">¥0.00</span>
+                                    <span class="text-sm font-bold transition-all duration-300 opacity-0 translate-x-[-10px] bg-white/20 px-2 py-0.5 rounded text-white" id="balance-change"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center md:items-start gap-2 md:gap-3">
+                        <button id="open-settings-btn" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-indigo-100 flex items-center gap-2 transition-all duration-300 shadow-lg shadow-indigo-500/20">
+                            <span class="text-indigo-200 text-sm">⚙</span>
+                            <span>设置初始资金</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右上角工具按钮（桌面端） -->
+                <div class="hidden md:flex gap-3 absolute top-3 right-4 items-center">
+                    <span class="text-xs text-indigo-200/60 font-medium">作者: 假装懂AI</span>
+                    <button id="reset-btn" class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-center text-indigo-100 hover:bg-white hover:text-indigo-600 hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/50 transition-all duration-300 text-lg font-bold" title="重新开始">
+                        ↺
+                    </button>
+                    <button id="clear-history-btn" class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-center text-indigo-100 hover:bg-white hover:text-red-500 hover:scale-105 hover:shadow-lg hover:shadow-red-500/50 transition-all duration-300 text-lg" title="清空记录">
+                        🗑
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-32 pb-12 max-w-7xl">
+        
+        <!-- 统计与商品区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-10">
+            <!-- 左侧控制面板 -->
+            <div class="lg:col-span-1">
+                <div class="sticky top-24 space-y-6">
+                    <!-- 统计 + 败家记录合并卡片 -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <!-- 顶部统计区域 -->
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-slate-800 flex items-center">
+                                <span class="text-pink-500 mr-2">📊</span>
+                                <span>消费统计</span>
+                            </h3>
+                        </div>
+                        <div class="flex flex-col gap-2 mb-4">
+                            <div class="bg-white/40 backdrop-blur-sm rounded-xl p-3 border border-white/60 hover:bg-white/60 transition-colors duration-300 w-full">
+                                <p class="text-[10px] text-slate-500 mb-0.5 uppercase tracking-wide">已消费</p>
+                                <p class="text-base font-bold text-indigo-600 whitespace-nowrap tracking-tight" id="total-spent">¥0.00</p>
+                            </div>
+                            <div class="bg-white/40 backdrop-blur-sm rounded-xl px-3 py-2 border border-white/60 hover:bg-white/60 transition-colors duration-300 w-full flex justify-between items-center">
+                                <p class="text-[10px] text-slate-500 uppercase tracking-wide">商品总数</p>
+                                <p class="text-base font-bold text-slate-800" id="total-transactions">0</p>
+                            </div>
+                        </div>
+
+                        <!-- 分隔线 -->
+                        <div class="border-t border-slate-200/70 my-3"></div>
+
+                        <!-- 最近败家记录区域 -->
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-semibold text-slate-700 flex items-center">
+                                <span class="text-slate-400 mr-2">🧾</span>
+                                <span>最近败家记录</span>
+                            </h3>
+                            <button id="clear-history-btn" class="text-[10px] text-red-500 hover:text-red-600 hover:underline flex items-center">
+                                <span class="mr-1">🗑</span>
+                                <span>清空</span>
+                            </button>
+                        </div>
+                        <div class="flex-1 overflow-y-auto pr-1 scrollbar-thin min-h-[400px]" id="history-container">
+                            <div class="text-center text-slate-400 py-10" id="empty-history">
+                                <div class="text-3xl mb-2 opacity-30">🧾</div>
+                                <p class="text-xs">还没开始花钱呢？</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 移动端显示的工具栏 -->
+                    <div class="md:hidden grid grid-cols-2 gap-4">
+                        <button id="reset-btn-mobile" class="btn-outline text-sm flex items-center justify-center gap-1" onclick="document.getElementById('reset-btn').click()">
+                            <span class="mr-1">↺</span><span>重置</span>
+                        </button>
+                        <button id="clear-history-mobile" class="btn-outline text-sm border-red-200 text-red-500 hover:bg-red-50 flex items-center justify-center gap-1" onclick="document.getElementById('clear-history-btn').click()">
+                            <span class="mr-1">🗑</span><span>清空</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧主要内容 -->
+            <div class="lg:col-span-3 space-y-8">
+                
+                <!-- 商品筛选与搜索 -->
+                <div class="sticky top-24 z-30 transition-all duration-300">
+                    <!-- 统一工具栏 -->
+                    <div class="glass-effect rounded-2xl p-3 flex flex-col gap-3">
+                        <!-- 上半部分：分类按钮组 (自动换行，无滚动条) -->
+                        <div class="w-full">
+                            <div class="flex flex-wrap gap-2" id="category-buttons">
+                                <button class="category-btn active" data-category="all">全部</button>
+                                <button class="category-btn" data-category="food">美食</button>
+                                <button class="category-btn" data-category="daily">日常</button>
+                                <button class="category-btn" data-category="electronics">数码</button>
+                                <button class="category-btn" data-category="cars">名车座驾</button>
+                                <button class="category-btn" data-category="clothing">服饰</button>
+                                <button class="category-btn" data-category="luxury">奢侈品</button>
+                                <button class="category-btn" data-category="property">房产</button>
+                                <button class="category-btn" data-category="rare">稀世珍宝</button>
+                                <!-- 更多分类会在 JS 中动态处理 -->
+                            </div>
+                        </div>
+
+                        <!-- 下半部分：排序按钮 (带分隔线) -->
+                        <div class="flex items-center justify-start border-t border-slate-200/50 pt-2 gap-3">
+                            <span class="text-xs text-slate-400 font-medium">价格排序</span>
+                            <div class="flex gap-1 bg-slate-50/80 p-1 rounded-lg border border-slate-100/50">
+                                <button id="sort-asc-btn" class="px-3 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-indigo-600 hover:bg-white hover:shadow-sm transition-all flex items-center gap-1.5" title="价格从低到高">
+                                    <span>⬇</span><span>升序</span>
+                                </button>
+                                <button id="sort-desc-btn" class="px-3 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-indigo-600 hover:bg-white hover:shadow-sm transition-all flex items-center gap-1.5" title="价格从高到低">
+                                    <span>⬆</span><span>降序</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 商品列表 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="products-container">
+                    <!-- 商品卡片将通过 JS 渲染 -->
+                    <div class="col-span-full text-center py-20 text-slate-400">
+                        <div class="text-4xl mb-4 animate-spin">⟳</div>
+                        <p>加载精彩世界中...</p>
+                    </div>
+                </div>
+
+                <!-- 消费记录已移动到左侧栏 -->
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 模态框：购买确认 -->
+    <div id="purchase-modal" class="modal-backdrop flex hidden">
+        <div class="modal-content relative">
+            <button id="close-modal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 transition-colors text-lg">
+                ×
+            </button>
+            
+            <div class="flex gap-6 flex-col md:flex-row">
+                <div class="w-full md:w-1/3">
+                    <img id="modal-product-image" src="" alt="" class="w-full aspect-square object-cover rounded-xl shadow-md">
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2" id="modal-product-name">商品名称</h3>
+                    <p class="text-2xl font-bold text-indigo-600 mb-4" id="modal-product-price">¥0.00</p>
+                    
+                    <div class="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-100">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-slate-500">当前余额</span>
+                            <span class="font-mono font-medium" id="modal-balance">¥0.00</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-white rounded-lg border border-slate-200 p-1">
+                            <button id="decrease-quantity" class="w-8 h-8 flex items-center justify-center text-slate-500 hover:bg-slate-100 rounded-md transition-colors text-lg">
+                                −
+                            </button>
+                            <input type="number" id="quantity-input" class="w-20 text-center border-none focus:ring-0 p-0 text-slate-800 font-bold" value="1" min="1">
+                            <button id="increase-quantity" class="w-8 h-8 flex items-center justify-center text-slate-500 hover:bg-slate-100 rounded-md transition-colors text-lg">
+                                +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-end mb-6">
+                        <span class="text-slate-500 font-medium">总计花费</span>
+                        <span class="text-2xl font-bold text-indigo-600" id="total-price">¥0.00</span>
+                    </div>
+
+                    <div id="insufficient-funds" class="hidden mb-4 p-3 bg-red-50 text-red-500 rounded-lg text-sm flex items-center">
+                        <span class="mr-2">!</span> 余额不足，请努力赚钱（或者重置）
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button id="cancel-purchase" class="btn-outline flex-1">再想想</button>
+                        <button id="confirm-purchase" class="btn-primary flex-1">立即购买</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reset-modal" class="modal-backdrop flex hidden">
+        <div class="modal-content text-center max-w-sm">
+            <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
+                !
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">确定要重开吗？</h3>
+            <p class="text-slate-500 mb-6">所有的消费记录和战利品都将消失，一切归零。</p>
+            <div class="flex gap-3">
+                <button id="cancel-reset" class="btn-outline flex-1 border-slate-200 text-slate-600 hover:bg-slate-50">取消</button>
+                <button id="confirm-reset" class="btn-primary flex-1 bg-gradient-to-r from-red-500 to-pink-600 shadow-red-500/30">确定重置</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal-backdrop hidden">
+        <div class="modal-content max-w-md w-full">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center">
+                    <span class="text-indigo-500 mr-2">⚙</span>
+                    <span>设置初始资金</span>
+                </h3>
+                <button id="close-settings-modal" class="text-slate-400 hover:text-slate-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 transition-colors text-lg">
+                    ×
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">¥</span>
+                    <input type="number" id="initial-amount" class="input-primary w-full pl-8" placeholder="输入金额" value="100000000">
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 mb-2">或者体验谁的人生？</p>
+                    <select id="billionaire-select" class="input-primary w-full text-sm">
+                        <option value="" selected>-- 自定义金额 --</option>
+                        <optgroup label="世界首富榜">
+                            <option value="3400000000000">埃隆·马斯克 (¥3.4万亿)</option>
+                            <option value="1600000000000">伯纳德·阿诺特 (¥1.6万亿)</option>
+                            <option value="1500000000000">杰夫·贝佐斯 (¥1.5万亿)</option>
+                        </optgroup>
+                        <optgroup label="中国富豪榜">
+                            <option value="450000000000">钟睒睒 (¥4500亿)</option>
+                            <option value="350000000000">张一鸣 (¥3500亿)</option>
+                            <option value="300000000000">马化腾 (¥3000亿)</option>
+                            <option value="250000000000">黄峥 (¥2500亿)</option>
+                            <option value="200000000000">马云 (¥2000亿)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <button id="start-btn" class="btn-primary w-full flex items-center justify-center gap-2">
+                    <span>▶</span>
+                    <span>开始模拟</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：花光效果展示 -->
+    <div id="impact-modal" class="modal-backdrop hidden">
+        <div class="modal-content relative max-w-lg">
+            <button id="close-impact-modal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 transition-colors text-lg">
+                ×
+            </button>
+            
+            <div class="text-center pt-2 pb-4">
+                <div class="w-20 h-20 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-3xl shadow-lg shadow-orange-500/30">
+                    👑
+                </div>
+                
+                <h3 class="text-2xl font-bold text-slate-800 mb-2">太疯狂了！</h3>
+                <p class="text-indigo-600 font-bold text-lg mb-6" id="impact-title">你花光了所有钱！</p>
+                
+                <div class="bg-indigo-50 rounded-xl p-5 border border-indigo-100 mb-6 text-left">
+                    <p class="text-slate-700 leading-relaxed text-lg" id="impact-description">
+                        <!-- 动态内容 -->
+                    </p>
+                </div>
+                
+                <button id="confirm-impact" class="btn-primary w-full py-3 text-lg shadow-indigo-500/30 flex items-center justify-center gap-2">
+                    <span>👍</span> 
+                    <span>简直泰裤辣</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：一键花光 (需要在 JS 中添加这个 ID 的处理) -->
+    <div id="spend-all-modal" class="modal-backdrop flex hidden">
+        <div class="modal-content">
+            <h3 class="text-xl font-bold text-slate-800 mb-4">一键花光</h3>
+            <p class="text-slate-500 mb-4">选择一个商品，我会帮你买到倾家荡产。</p>
+            <select id="spend-all-select" class="input-primary w-full mb-6">
+                <!-- 动态填充 -->
+            </select>
+            <div class="flex gap-3">
+                <button id="cancel-spend-all" class="btn-outline flex-1">取消</button>
+                <button id="confirm-spend-all" class="btn-secondary flex-1">疯狂购物</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast z-50 hidden">
+        <div class="flex items-center">
+            <span id="toast-icon" class="mr-3 text-lg">✔</span>
+            <span id="toast-message" class="font-medium">操作成功</span>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

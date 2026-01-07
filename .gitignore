@@ -1,0 +1,112 @@
+### 操作系统生成文件 ###
+**/.DS_Store
+
+### 依赖目录 ###
+**/node_modules/
+**/bower_components/
+**/jspm_packages/
+**/web_modules/  # Snowpack
+**/.yarn/cache
+**/.yarn/unplugged
+**/.yarn/build-state.yml
+**/.yarn/install-state.gz
+
+### 构建输出 ###
+**/dist/
+**/build/Release
+**/out/          # Next.js
+**/.nuxt         # Nuxt.js
+**/.vuepress/dist
+**/.serverless/  # Serverless
+**/asst_uni/unpackage/  # UniApp
+**/.yarn-integrity
+**/*.tgz         # npm pack
+**bin/
+
+### 日志文件 ###
+**/*.log
+**/*.log*
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/lerna-debug.log*
+**/selenium-debug.log
+**/report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json  # Node诊断报告
+
+### 测试相关 ###
+**/tests/**/coverage/
+**/tests/e2e/reports
+**/.nyc_output   # nyc覆盖率
+**/coverage/
+**/*.lcov
+**/lib-cov/      # jscoverage/JSCover
+
+### 编辑器/IDE ###
+**/.idea/
+**/.idea/*
+**/*.iml
+**/*.ipr
+**/*.iws
+**/.vscode/
+**/*.suo
+**/*.ntvs*
+**/*.njsproj
+**/*.sln
+**/*.local
+**/.tern-port
+**/.vscode-test/
+**/.apt_generated  # STS
+**/.classpath
+**/.factorypath
+**/.project
+**/.settings
+**/.springBeans
+**/nbproject/private/  # NetBeans
+**/nbbuild/
+**/nbdist/
+**/.nb-gradle/
+
+### 包管理器文件 ###
+**/package-lock.json
+**/yarn.lock
+**/.pnp.*         # Yarn PnP
+
+### 缓存文件 ###
+**/.cache/
+**/.parcel-cache
+**/.eslintcache
+**/.rpt2_cache/   # Microbundle
+**/.rts2_cache_cjs/
+**/.rts2_cache_es/
+**/.rts2_cache_umd/
+**/.fusebox/      # FuseBox
+**/.grunt         # Grunt中间文件
+**/.lock-wscript  # node-waf
+
+### 运行时/环境 ###
+**/.env
+**/.env.test
+**/.pids
+**/*.pid
+**/*.seed
+**/*.pid.lock
+**/.dynamodb/     # DynamoDB本地文件
+**/.node_repl_history
+
+### 版本控制平台 ###
+**/.gitee/
+**/.github/
+
+### 临时文件 ###
+**/*.swp
+**/*.xml.versionsBackup
+**/.flattened-pom.xml  # Maven
+**/.rebel.xml     # JRebel
+
+### 其他 ###
+**/*.tsbuildinfo  # TypeScript
+**/application-my.yaml
+**/.next/         # Next.js缓存
+/asst_uni/unpackage/cache/cloudcertificate
+/asst_uni/unpackage/cache
+/asst_uni/unpackage/release/apk/*.apk
